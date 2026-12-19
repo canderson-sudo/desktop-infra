@@ -1,0 +1,55 @@
+* {
+    background-image: none;
+    box-shadow: none;
+    font-family: "Rajdhani", "JetBrains Mono", sans-serif;
+}
+
+window {
+    background-color: rgba(27, 35, 32, 0.92);
+}
+
+button {
+    border-radius: 0;
+    border-color: #3a4147;
+    text-decoration-color: #e9e7ee;
+    color: #cfd0c8;
+    background-color: #171e1c;
+    border-style: solid;
+    border-width: 1px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22%;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+}
+
+button:focus, button:active, button:hover {
+    background-color: #3a4147;
+    border-color: #8d7fb0;
+    color: #e9e7ee;
+    outline-style: none;
+}
+
+#lock {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/lock.svg"));
+}
+
+#logout {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/logout.svg"));
+}
+
+#suspend {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/suspend.svg"));
+}
+
+#hibernate {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/hibernate.svg"));
+}
+
+#shutdown {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/shutdown.svg"));
+}
+
+#reboot {
+    background-image: image(url("/home/renlys/.config/wlogout/icons/reboot.svg"));
+}

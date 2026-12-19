@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Scaffold a new migration file: migrations/<unix-ts>-<slug>.sh
+set -euo pipefail
+REPO="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
+slug="${1:-}"
+[[ -n "$slug" ]] || { echo "usage: rice-dev-add-migration <slug>" >&2; exit 1; }
+slug="$(echo "$slug" | tr ' _' '-' | tr -cd 'a-z0-9-')"
+f="$REPO/migrations/$(date +%s)-$slug.sh"
+cat > "$f" <<'EOF'
+#!/usr/bin/env bash
+# <one line: what this migration does and why it can't just be a file change>
+set -euo pipefail
+
+# Must be safe to run exactly once. Guard anything that would error on a
+# partially-done state. Example:
+#
+#   [[ -L "$HOME/.config/foo" ]] || ln -s "$RICE_REPO/config/foo" "$HOME/.config/foo"
+EOF
+chmod +x "$f"
+echo "created $f"

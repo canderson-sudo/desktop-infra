@@ -1,0 +1,64 @@
+# flcl/palette.toml — written by rice-theme-edit.
+
+
+[meta]
+name = "Flcl"
+subtitle = "MAGE'S JOURNEY // SYSTEM STATUS"
+
+[colors]
+background = "#fdf7de"
+foreground = "#141414"
+cursor = "#b05c3e"
+selection_bg = "#cac5b2"
+color0 = "#4d3f05"
+color1 = "#c76e61"
+color2 = "#61c76e"
+color3 = "#c7ac61"
+color4 = "#618dc7"
+color5 = "#c761bd"
+color6 = "#61c7c0"
+color7 = "#353430"
+color8 = "#a4a191"
+color9 = "#e1998e"
+color10 = "#8ee199"
+color11 = "#e1cb8e"
+color12 = "#8eb2e1"
+color13 = "#e18ed9"
+color14 = "#8ee1db"
+color15 = "#141414"
+accent = "#b05c3e"
+accent_deep = "#743c29"
+dim = "#cac5b2"
+muted = "#888679"
+chrome = "#4e4d46"
+font_mono = "Hack Nerd Font"
+
+[hypr]
+active_border_1 = "8d7fb0"
+active_border_1_alpha = "ee"
+active_border_2 = "7f9c6c"
+active_border_2_alpha = "ee"
+active_border_angle = 45
+inactive_border = "3a4147"
+inactive_border_alpha = "aa"
+shadow_color = "ee1a1a1a"
+plugin_border = "6e8fb0"
+plugin_border_alpha = "aa"
+
+[wallpaper]
+dp1 = "wallpaper-dp1.jpg"
+hdmi = "wallpaper-hdmi.jpg"
+
+[dunst]
+corner_radius = 8
+icon_corner_radius = 6
+progress_bar_corner_radius = 6
+
+[fastfetch]
+ascii = "  ⁂ ⋆ ⁂\n ⋆  ✧  ⋆\n  ⁂ ⋆ ⁂"
+header = "FERN.JOURNEY.LOG"
+flavor_label = "RANK"
+flavor_value = "first-class mage"
+
+[hyprlock]
+subtitle = "Someday, I'll understand it the way you did."

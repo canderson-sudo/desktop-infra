@@ -1,0 +1,41 @@
+# Base spec for system-hud.py (the wallpaper-corner status panel).
+# A theme's hud.toml overrides any subset. rice-config owns the row list
+# and `corner`; rice-theme-edit owns `header` / `subtitle` / any text-row
+# `value`. Empty header/subtitle fall back to palette [meta].name / .subtitle.
+
+header   = ""          # "" -> palette meta.name.upper()
+subtitle = ""          # "" -> palette meta.subtitle
+corner   = "top-right" # top-right | top-left | bottom-right | bottom-left
+width    = 340
+
+# Rows render top to bottom. kinds:
+#   host uptime clock cpu mem disk net gpu temp now_playing text cmd rule
+[[row]]
+kind = "host"
+label = "HOST"
+
+[[row]]
+kind = "uptime"
+label = "UPTIME"
+
+[[row]]
+kind = "rule"
+
+[[row]]
+kind = "cpu"
+label = "CPU"
+
+[[row]]
+kind = "mem"
+label = "MEM"
+
+[[row]]
+kind = "disk"
+label = "DISK"
+
+[[row]]
+kind = "rule"
+
+[[row]]
+kind = "net"
+label = "NET"

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Thin front-end to theme-set.py. Once boot.sh has run, the engine lives at
+# ~/.config/hypr/scripts/theme-set.py (a symlink into this repo) and themes
+# at ~/.config/rice-themes (likewise).
+#
+#   rice-theme <name>     apply a theme
+#   rice-theme next|prev|random
+#   rice-theme validate [name]
+#   rice-theme rollback
+#   rice-theme list | current
+#
+# Pass --dry-run to write into the repo's .sandbox-out/ and skip live reloads.
+set -euo pipefail
+
+# Prefer, in order: an explicit override; the copy that ships next to this
+# script in the repo (works before config/hypr is promoted); the installed
+# path (a symlink into the repo once config/hypr IS promoted).
+self="$(realpath "${BASH_SOURCE[0]}")"
+repo_engine="$(dirname "$self")/../config/hypr/scripts/theme-set.py"
+for cand in "${RICE_ENGINE:-}" "$repo_engine" "$HOME/.config/hypr/scripts/theme-set.py"; do
+    [[ -n "$cand" && -f "$cand" ]] || continue
+    ENGINE="$(realpath "$cand")"
+    break
+done
+[[ -n "${ENGINE:-}" ]] || { echo "rice-theme: no theme-set.py engine found" >&2; exit 1; }
+exec python3 "$ENGINE" "$@"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# rice-theme-edit — GTK4 palette editor: build a theme's colours from a
+# wallpaper, tune with HSL / hex / WCAG contrast, apply through the engine.
+set -euo pipefail
+self="$(realpath "${BASH_SOURCE[0]}")"
+repo="$(cd "$(dirname "$self")/.." && pwd)"
+export RICE_LIB="${RICE_LIB:-$repo/lib}"
+export PYTHONPATH="$repo/lib:$repo/apps/rice-theme-edit${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m rice_theme_edit "$@"

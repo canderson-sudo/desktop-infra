@@ -1,0 +1,76 @@
+#!/bin/sh
+# hyprpm-rebuild — rebuild hyprpm plugins against the currently-installed
+# Hyprland + its libraries. Invoked by the 95-hyprpm-rebuild.hook pacman hook
+# after a hyprland / aquamarine / hyprutils / hyprgraphics / hyprlang /
+# hyprcursor upgrade.
+#
+# Why this exists: hyprpm-built plugin .so files are ABI-locked to the exact
+# versions of Hyprland and each of those libs (encoded in the hyprpm state
+# hash, e.g. "..._aq_0.15_hu_0.14_..."). When any of them bump — an
+# aquamarine 0.14 -> 0.15 bump did it on 2026-09-08 — Hyprland silently
+# refuses the stale plugins, nothing registers their "plugin:*" config keys,
+# and the next login greets you with a desktop full of
+# "unknown config key 'plugin:borders_plus_plus:*'" lua errors.
+#
+# hyprpm REFUSES to run as root ("Don't run hyprpm as a superuser.") — it runs
+# as the desktop user and self-escalates via sudo/doas/run0 only when it has
+# to write its cache. This pacman hook runs as root, so we:
+#   1. make /var/cache/hyprpm/<user> user-owned (it ships root-owned on this
+#      host) so hyprpm never needs to escalate — no password prompt, works
+#      unattended inside the pacman transaction;
+#   2. drop to the user with runuser and run hyprpm there.
+#
+# 2026-09-18: hyprland 0.56.2-3 split `hyprpm` into its own package
+# (extra/hyprpm) and pacman deleted /usr/bin/hyprpm on upgrade since nothing
+# had pulled the new package in yet — the hook ran but had nothing to call,
+# silently. Self-heal that case: if hyprpm is missing, try to install it.
+set -eu
+
+RICE_USER="${RICE_USER:-renlys}"
+
+if ! command -v hyprpm >/dev/null 2>&1; then
+    echo ":: hyprpm-rebuild: hyprpm not found, trying 'pacman -S hyprpm'" >&2
+    pacman -S --noconfirm --needed hyprpm 2>&1 || {
+        echo ":: hyprpm-rebuild: FAILED to install hyprpm — run 'sudo pacman -S hyprpm' by hand" >&2
+        exit 0
+    }
+fi
+command -v hyprpm  >/dev/null 2>&1 || { echo ":: hyprpm-rebuild: still no hyprpm after install attempt" >&2; exit 0; }
+command -v runuser >/dev/null 2>&1 || { echo ":: hyprpm-rebuild: runuser missing" >&2; exit 0; }
+id "$RICE_USER" >/dev/null 2>&1 || exit 0
+
+uid="$(id -u "$RICE_USER")"
+grp="$(id -gn "$RICE_USER")"
+cache="/var/cache/hyprpm/$RICE_USER"
+
+# 1. keep the cache user-owned so hyprpm doesn't try to escalate
+if [ -e "$cache" ] && [ "$(stat -c %U "$cache")" != "$RICE_USER" ]; then
+    echo ":: hyprpm-rebuild: chowning $cache -> $RICE_USER:$grp (one-time)"
+    chown -R "$RICE_USER:$grp" "$cache"
+fi
+
+# 2. run hyprpm as the user
+run_hyprpm() {
+    runuser -u "$RICE_USER" -- env "XDG_RUNTIME_DIR=/run/user/$uid" hyprpm "$@"
+}
+
+echo ":: hyprpm-rebuild: updating plugins for $RICE_USER (may take a few minutes)"
+
+if ! run_hyprpm update; then
+    echo ":: hyprpm-rebuild: plain update failed, retrying with -f" >&2
+    run_hyprpm update -f || {
+        echo ":: hyprpm-rebuild: FAILED — run 'hyprpm update -f' as $RICE_USER by hand" >&2
+        exit 0
+    }
+fi
+
+# A plain update doesn't always notice a lib-only ABI bump. If an enabled
+# plugin is still marked failed, force a full rebuild.
+state="$cache/hyprland-plugins/state.toml"
+if [ -f "$state" ] && grep -q '^failed = true' "$state"; then
+    echo ":: hyprpm-rebuild: a plugin still failed to build, forcing full rebuild" >&2
+    run_hyprpm update -f || echo ":: hyprpm-rebuild: -f rebuild failed, fix by hand" >&2
+fi
+
+echo ":: hyprpm-rebuild: done (a new session will pick up the rebuilt plugins)"
+exit 0

@@ -1,0 +1,10 @@
+crtty-git
+curseforge
+mouse_m908
+papirus-folders-git
+spicetify-cli
+spotify-adblock-git
+vesktop
+wlogout
+yay
+yay-debug

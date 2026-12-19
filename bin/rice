@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# rice — one dmenu-style menu that fronts the whole setup.
+# Bind to a key in hyprland.lua, e.g.:
+#   hl.bind(mainMod .. " + CTRL + SPACE", hl.dsp.exec_cmd("rice"))
+set -euo pipefail
+
+THEMES_DIR="${RICE_THEMES_DIR:-$HOME/.config/rice-themes}"
+SCRIPTS="$HOME/.config/hypr/scripts"
+TERM_CMD="${RICE_TERMINAL:-kitty}"
+
+# --- pick a menu program -----------------------------------------------------
+menu() {
+    local prompt="$1"
+    if [[ -n "${RICE_MENU:-}" ]]; then
+        eval "$RICE_MENU"
+    elif command -v hyprlauncher >/dev/null; then
+        hyprlauncher --dmenu
+    elif command -v wofi >/dev/null; then
+        wofi --dmenu --prompt "$prompt"
+    elif command -v fuzzel >/dev/null; then
+        fuzzel --dmenu --prompt "$prompt> "
+    elif command -v rofi >/dev/null; then
+        rofi -dmenu -p "$prompt"
+    else
+        echo "rice: no menu program (hyprlauncher/wofi/fuzzel/rofi)" >&2
+        exit 1
+    fi
+}
+
+in_term() { setsid "$TERM_CMD" -e bash -lc "$1; echo; read -rp 'enter to close…'"; }
+
+# --- top level -------------------------------------------------------------
+cur="$(rice-theme current 2>/dev/null || true)"
+choice="$(printf '%s\n' \
+    "  Switch theme…" \
+    "  Next theme" \
+    "  Previous theme" \
+    "  Random theme" \
+    "  Rollback last theme" \
+    "  Validate palettes" \
+    "  Check for updates" \
+    "  Edit current palette ($cur)" \
+    "  Toggle screensaver" \
+    "  Screenshot (region)" \
+    "  Audio output toggle" \
+    "  Lock screen" \
+    "  Power menu…" \
+    | menu "rice")"
+
+case "$choice" in
+    *"Switch theme"*)
+        if [[ -f "$SCRIPTS/theme-picker.py" ]]; then
+            exec python3 "$SCRIPTS/theme-picker.py"
+        fi
+        t="$(rice-theme list | menu "theme")" && [[ -n "$t" ]] && rice-theme "$t"
+        ;;
+    *"Next theme"*)         rice-theme next ;;
+    *"Previous theme"*)     rice-theme prev ;;
+    *"Random theme"*)       rice-theme random ;;
+    *"Rollback"*)           rice-theme rollback && notify-send -a rice "Theme rolled back" ;;
+    *"Validate palettes"*)  in_term "rice-theme validate" ;;
+    *"Check for updates"*)  in_term "rice-update" ;;
+    *"Edit current palette"*)
+        [[ -n "$cur" ]] && in_term "\${EDITOR:-vim} '$THEMES_DIR/$cur/palette.toml' && rice-theme '$cur'"
+        ;;
+    *"Toggle screensaver"*)
+        if pgrep -x mpv >/dev/null; then "$SCRIPTS/screensaver-stop.sh"
+        else "$SCRIPTS/screensaver-start.sh"; fi
+        ;;
+    *"Screenshot (region)"*) "$SCRIPTS/screenshot.sh" ;;
+    *"Audio output toggle"*) "$SCRIPTS/audio-toggle.sh" ;;
+    *"Lock screen"*)         hyprlock ;;
+    *"Power menu"*)          wlogout ;;
+esac

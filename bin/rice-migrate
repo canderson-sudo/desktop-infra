@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# rice-migrate — run migrations/*.sh that haven't run on this machine yet,
+# in filename order, recording each as it succeeds. Idempotent: a second
+# run does nothing.
+#
+#   rice-migrate            apply all pending migrations
+#   rice-migrate --list     show pending / applied
+#   rice-migrate --dry-run  print what would run, change nothing
+#
+# A migration file is migrations/<unix-ts>-<slug>.sh. It must be safe to
+# run once; it will never be re-run once recorded. Keep them small and
+# self-contained. `rice-dev-add-migration <slug>` scaffolds one.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
+export RICE_REPO="$REPO"
+MIG_DIR="$REPO/migrations"
+STATE_DIR="${RICE_STATE:-$HOME/.local/state/rice}"
+APPLIED="$STATE_DIR/migrations-applied"
+mkdir -p "$STATE_DIR"; touch "$APPLIED"
+
+mode="${1:-run}"
+
+pending=()
+for f in "$MIG_DIR"/*.sh; do
+    [[ -e "$f" ]] || continue
+    base="$(basename "$f")"
+    grep -qxF "$base" "$APPLIED" || pending+=("$f")
+done
+
+if [[ "$mode" == "--list" ]]; then
+    echo "applied:"; sed 's/^/  /' "$APPLIED" | grep -v '^  $' || true
+    echo "pending:"; printf '  %s\n' "${pending[@]##*/}" 2>/dev/null || true
+    exit 0
+fi
+
+if [[ ${#pending[@]} -eq 0 ]]; then
+    echo "rice-migrate: nothing pending"
+    exit 0
+fi
+
+for f in "${pending[@]}"; do
+    base="$(basename "$f")"
+    if [[ "$mode" == "--dry-run" ]]; then
+        echo "would run: $base"
+        continue
+    fi
+    echo "── running $base"
+    if bash "$f"; then
+        echo "$base" >> "$APPLIED"
+        echo "   ok"
+    else
+        echo "rice-migrate: $base FAILED — stopping (not recorded)" >&2
+        exit 1
+    fi
+done

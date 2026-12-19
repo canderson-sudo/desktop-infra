@@ -1,0 +1,61 @@
+[meta]
+name = "Frieren"
+subtitle = "MAGE'S JOURNEY // SYSTEM STATUS"
+
+[colors]
+background    = "#171e1c"
+foreground    = "#e9e7ee"
+cursor        = "#d8b84a"
+selection_bg  = "#3a4147"
+color0        = "#1b2320"
+color1        = "#b65c4b"
+color2        = "#7f9c6c"
+color3        = "#d8b84a"
+color4        = "#6e8fb0"
+color5        = "#8d7fb0"
+color6        = "#7fb0ad"
+color7        = "#cfd0c8"
+color8        = "#4a544e"
+color9        = "#d67a68"
+color10       = "#9dbb87"
+color11       = "#e8cc7a"
+color12       = "#8ba9c4"
+color13       = "#a89bd1"
+color14       = "#9bc9c5"
+color15       = "#e9e7ee"
+accent        = "#8d7fb0"
+accent_deep   = "#b65c4b"
+dim           = "#3a4147"
+muted         = "#6f7a73"
+chrome        = "#cfd0c8"
+font_mono     = "Hack Nerd Font"
+
+[hypr]
+active_border_1       = "8d7fb0"
+active_border_1_alpha = "ee"
+active_border_2       = "7f9c6c"
+active_border_2_alpha = "ee"
+active_border_angle   = 45
+inactive_border       = "3a4147"
+inactive_border_alpha = "aa"
+shadow_color          = "ee1a1a1a"
+plugin_border         = "6e8fb0"
+plugin_border_alpha   = "aa"
+
+[wallpaper]
+dp1  = "wallpaper-dp1.jpg"
+hdmi = "wallpaper-hdmi.jpg"
+
+[hyprlock]
+subtitle = "Someday, I'll understand it the way you did."
+
+[dunst]
+corner_radius              = 8
+icon_corner_radius         = 6
+progress_bar_corner_radius = 6
+
+[fastfetch]
+ascii         = "  ⁂ ⋆ ⁂\n ⋆  ✧  ⋆\n  ⁂ ⋆ ⁂"
+header        = "FERN.JOURNEY.LOG"
+flavor_label  = "RANK"
+flavor_value  = "first-class mage"

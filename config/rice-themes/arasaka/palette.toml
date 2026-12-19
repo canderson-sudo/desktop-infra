@@ -1,0 +1,58 @@
+[meta]
+name = "Arasaka"
+subtitle = "TOWER-7F // SYSTEM STATUS"
+
+[colors]
+background    = "#0c0708"
+foreground    = "#ece4e3"
+cursor        = "#ef4757"
+selection_bg  = "#2c1414"
+color0        = "#050505"
+color1        = "#a31f2e"
+color2        = "#7f9c6c"
+color3        = "#d8b84a"
+color4        = "#1e5f8c"
+color5        = "#8d7fb0"
+color6        = "#7fb0ad"
+color7        = "#aab4bf"
+color8        = "#6e6062"
+color9        = "#ef4757"
+color10       = "#9dbb87"
+color11       = "#e8cc7a"
+color12       = "#4fa3d9"
+color13       = "#a89bd1"
+color14       = "#9bc9c5"
+color15       = "#ece4e3"
+accent        = "#ef4757"
+accent_deep   = "#a31f2e"
+dim           = "#2c1414"
+muted         = "#6e6062"
+chrome        = "#aab4bf"
+font_mono     = "JetBrains Mono"
+
+[hypr]
+active_border_1       = "ef4757"
+active_border_1_alpha = "ee"
+active_border_2       = "a31f2e"
+active_border_2_alpha = "ee"
+active_border_angle   = 45
+inactive_border       = "2c1414"
+inactive_border_alpha = "aa"
+shadow_color          = "ee1a1a1a"
+plugin_border         = "050505"
+plugin_border_alpha   = "cc"
+
+[wallpaper]
+dp1  = "wallpaper-dp1.jpg"
+hdmi = "wallpaper-hdmi.jpg"
+
+[dunst]
+corner_radius              = 0
+icon_corner_radius         = 0
+progress_bar_corner_radius = 0
+
+[fastfetch]
+ascii         = "  ◢◤◢◤◢◤\n  ◥◣  ◢◤\n   ◥◣◢◤"
+header        = "TOWER-7F.ARASAKA.NC"
+flavor_label  = "CLEARANCE"
+flavor_value  = "restricted"

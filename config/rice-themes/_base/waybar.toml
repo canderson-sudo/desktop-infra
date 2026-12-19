@@ -1,0 +1,65 @@
+# Base Waybar config — GENERATED from config/waybar/config.jsonc by
+# lib/rice/scripts/gen_base_waybar.py. A theme's waybar.toml overrides any
+# subset; phase 0d merges base + theme and emits ~/.config/waybar/config.jsonc.
+# Bar-level keys sit at the top; every module config goes under [modules."<name>"].
+
+layer = "top"
+position = "top"
+height = 34
+spacing = 4
+modules-left = ["hyprland/workspaces", "hyprland/window"]
+modules-center = ["clock"]
+modules-right = ["mpris", "tray", "pulseaudio", "cpu", "memory", "custom/updates", "custom/power"]
+
+[modules."hyprland/workspaces"]
+format = "{id}"
+on-click = "activate"
+persistent-workspaces = { "*" = 5 }
+
+[modules."hyprland/window"]
+format = "{title}"
+max-length = 60
+separate-outputs = true
+
+[modules."clock"]
+format = "{:%a %d %b  %H:%M}"
+tooltip-format = "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+
+[modules."mpris"]
+format = "{player_icon} {dynamic}"
+format-paused = "{player_icon} {dynamic}"
+player-icons = { default = "♪" }
+status-icons = { paused = "⏸" }
+max-length = 40
+
+[modules."tray"]
+icon-size = 16
+spacing = 8
+
+[modules."pulseaudio"]
+format = "{icon} {volume}%"
+format-muted = " muted"
+format-icons = { default = ["", "", ""] }
+on-click = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+on-scroll-up = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
+on-scroll-down = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+
+[modules."cpu"]
+format = " {usage}%"
+interval = 5
+
+[modules."memory"]
+format = " {percentage}%"
+interval = 5
+
+[modules."custom/updates"]
+exec = "n=$(checkupdates 2>/dev/null | wc -l); if [ \"$n\" -gt 0 ]; then printf '{\"text\":\" %s\",\"class\":\"has-updates\",\"tooltip\":\"%s package(s) to update\"}\\n' \"$n\" \"$n\"; else printf '{\"text\":\"\",\"tooltip\":\"system up to date\"}\\n'; fi"
+return-type = "json"
+interval = 1800
+on-click = "kitty -e bash -lc 'yay -Syu; echo; read -rp \"done — enter to close…\"'"
+signal = 9
+
+[modules."custom/power"]
+format = "⏻"
+tooltip = false
+on-click = "hyprctl dispatch exit"

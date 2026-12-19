@@ -1,0 +1,27 @@
+# Rebuild hyprpm plugins after a Hyprland / deps upgrade so an ABI bump does
+# not leave the desktop covered in "unknown config key plugin:*" lua errors
+# on the next login.
+#
+# Deployed from the rice repo: system/pacman-hooks/95-hyprpm-rebuild.hook ->
+# /etc/pacman.d/hooks/, and system/bin/hyprpm-rebuild -> /usr/local/bin/.
+# See system/README.md. Runs once, after the transaction, and never aborts
+# pacman if the plugin build fails.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = hyprland
+Target = hyprpm
+Target = aquamarine
+Target = hyprutils
+Target = hyprgraphics
+Target = hyprlang
+Target = hyprcursor
+
+[Action]
+Description = Rebuilding hyprpm plugins against updated Hyprland...
+When = PostTransaction
+Exec = /usr/local/bin/hyprpm-rebuild
+Depends = hyprland
+Depends = git

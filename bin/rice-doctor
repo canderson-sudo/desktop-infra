@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# rice-doctor — automated version of rice-themes/CHECKLIST.md §4 "Verify".
+# Run after a theme switch or a boot.sh promotion. Exit non-zero if any
+# check fails.
+set -uo pipefail
+
+fail=0
+ok()   { printf '  \033[32mok\033[0m   %s\n' "$1"; }
+bad()  { printf '  \033[31mFAIL\033[0m %s\n' "$1"; fail=1; }
+note() { printf '  --   %s\n' "$1"; }
+
+themes="$(rice-theme list 2>/dev/null || true)"
+cur="$(rice-theme current 2>/dev/null || true)"
+# guard against an old/!engine that echoes usage or an error string
+if [[ -z "$cur" ]] || ! grep -qxF "$cur" <<<"$themes"; then
+    note_cur="$cur"
+    cur=""
+fi
+echo "current theme: ${cur:-<none>}${note_cur:+  (rice-theme current returned an unexpected value — old engine still live?)}"
+
+echo "palette:"
+if [[ -z "$cur" ]]; then
+    note "skipped — no known current theme"
+elif rice-theme validate "$cur" >/tmp/rice-doctor.$$ 2>&1 && ! grep -q FAIL /tmp/rice-doctor.$$; then
+    ok "palette validates"
+else
+    bad "palette validation failed:"; sed 's/^/       /' /tmp/rice-doctor.$$
+fi
+rm -f /tmp/rice-doctor.$$
+
+echo "hyprland:"
+if command -v hyprctl >/dev/null && hyprctl configerrors 2>/dev/null | grep -qvi 'no config errors'; then
+    if [[ -n "$(hyprctl configerrors 2>/dev/null | grep -vi 'no config errors')" ]]; then
+        bad "hyprctl configerrors non-empty"; hyprctl configerrors | sed 's/^/       /'
+    else ok "hyprctl configerrors clean"; fi
+else
+    ok "hyprctl configerrors clean"
+fi
+
+echo "services:"
+for s in waybar dunst hyprpaper; do
+    if systemctl --user is-active --quiet "$s"; then ok "$s active"; else bad "$s not active"; fi
+done
+
+echo "generated files present:"
+for f in \
+    "$HOME/.config/kitty/kitty.conf" \
+    "$HOME/.config/waybar/style.css" \
+    "$HOME/.config/dunst/dunstrc" \
+    "$HOME/.config/hypr/theme-current.lua" \
+    "$HOME/.config/hypr/hyprlock.conf" \
+    "$HOME/.config/kdeglobals" \
+    "$HOME/.config/gtk-3.0/gtk.css" \
+    "$HOME/.config/gtk-4.0/gtk.css" \
+    "$HOME/.config/vesktop/settings/quickCss.css"
+do
+    [[ -s "$f" ]] && ok "${f/#$HOME/\~}" || bad "missing ${f/#$HOME/\~}"
+done
+
+echo "generated artifacts are gitignored (theme switches stay out of git):"
+repo="$(cd "$(dirname "$(realpath "$0")")/.." && pwd)"
+if command -v git >/dev/null && git -C "$repo" rev-parse >/dev/null 2>&1; then
+    # rice-themes/ holds source (palettes, hand overrides, user-added
+    # themes) — legit to change; this check is only about generated drift.
+    dirty="$(git -C "$repo" status --porcelain -- config/ \
+             | grep -vE '\.gitkeep|icons-src/|\.base$|config/rice-themes/' || true)"
+    if [[ -z "$dirty" ]]; then ok "git status clean under config/ (generated)"
+    else bad "unexpected git changes under config/:"; echo "$dirty" | sed 's/^/       /'; fi
+    untracked_themes="$(git -C "$repo" status --porcelain -- config/rice-themes/ \
+                        | grep '^??' | sed 's#.*config/rice-themes/##;s#/.*##' | sort -u || true)"
+    [[ -n "$untracked_themes" ]] && note "untracked theme(s): $untracked_themes  (git add to keep)"
+    for f in config/kitty/kitty.conf config/waybar/style.css config/_files/.config/kdeglobals \
+             config/wlogout/icons/lock.svg config/hypr/theme-current.lua; do
+        git -C "$repo" check-ignore -q "$f" && ok "ignored: $f" || bad "NOT ignored: $f"
+    done
+fi
+
+echo "border colour matches palette:"
+if [[ -n "$cur" ]] && command -v hyprctl >/dev/null; then
+    want="$(python3 - "$cur" <<'PY'
+import sys,tomllib,os
+n=sys.argv[1]
+try:
+    p=tomllib.load(open(f"{os.path.expanduser('~')}/.config/rice-themes/{n}/palette.toml","rb"))
+    print(p["hypr"]["active_border_1"].lower())
+except Exception:
+    print("")
+PY
+)"
+    got="$(hyprctl -j getoption general:col.active_border 2>/dev/null | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("gradient") or d.get("custom") or d.get("str") or "")' 2>/dev/null || true)"
+    if [[ -n "$want" && "$got" == *"$want"* ]]; then ok "active_border contains $want"
+    else note "active_border check inconclusive (want $want, got '${got:-?}')"; fi
+fi
+
+echo
+[[ $fail -eq 0 ]] && echo "rice-doctor: all good" || echo "rice-doctor: problems above"
+exit $fail

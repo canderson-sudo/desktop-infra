@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# rice-update — pull the rice repo, run pending migrations, re-apply the
+# current theme so regenerated configs pick up any template changes.
+#
+#   rice-update              pull + migrate + re-apply theme
+#   rice-update --check      just report whether the remote is ahead
+#   rice-update --no-pull    skip the git pull (migrate + re-apply only)
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
+cd "$REPO"
+
+case "${1:-}" in
+--check)
+    git fetch --quiet origin 2>/dev/null || { echo "rice-update: no remote / offline"; exit 0; }
+    local_ref=$(git rev-parse @)
+    remote_ref=$(git rev-parse @{u} 2>/dev/null || echo "$local_ref")
+    if [[ "$local_ref" == "$remote_ref" ]]; then echo "up to date"
+    else echo "update available: $(git rev-list --count @..@{u}) commit(s) behind"; fi
+    exit 0
+    ;;
+esac
+
+if [[ "${1:-}" != "--no-pull" ]]; then
+    if git remote >/dev/null 2>&1 && [[ -n "$(git remote)" ]]; then
+        echo "── git pull"
+        git pull --ff-only || { echo "rice-update: pull not fast-forward, resolve by hand" >&2; exit 1; }
+    else
+        echo "rice-update: no git remote configured, skipping pull"
+    fi
+fi
+
+echo "── migrations"
+rice-migrate
+
+cur="$(rice-theme current 2>/dev/null || true)"
+if [[ -n "$cur" ]]; then
+    echo "── re-applying theme: $cur"
+    rice-theme "$cur"
+fi
+echo "rice-update: done"

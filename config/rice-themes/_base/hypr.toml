@@ -1,0 +1,36 @@
+# Base Hyprland look & feel. A theme's hypr.toml overrides any subset of
+# this; theme-set.py generates a theme-hypr.lua fragment that hyprland.lua
+# require()s (wired in phase 0c). Structural config — monitors, keybinds,
+# window rules — stays in hyprland.lua / hosts/<host>.lua and is NOT here.
+#
+# Values below reproduce what hyprland.lua currently hardcodes.
+
+gaps_in          = 0
+gaps_out         = 0
+border_size      = 2
+rounding         = 10             # corner radius (px)
+rounding_power   = 2              # 2 = round, higher = squircle
+resize_on_border = false
+allow_tearing    = false
+layout           = "dwindle"      # dwindle | master | scrolling
+
+active_opacity   = 1.0
+inactive_opacity = 0.7
+
+[blur]
+enabled  = true
+size     = 3
+passes   = 1
+vibrancy = 0.1696
+
+[shadow]
+enabled      = true
+range        = 4
+render_power = 3
+# colour comes from palette.hypr.shadow_color
+
+[animations]
+enabled = true
+preset  = "smooth"     # snappy | smooth | instant | custom
+# "smooth" == the exact curve/leaf tuning hyprland.lua ships today; the 0c
+# generator pins those so a swap is provably equivalent.

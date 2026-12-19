@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# rice-config — GTK4 editor for the per-theme Hyprland / Waybar / HUD
+# look & feel. Writes rice-themes/<theme>/{hypr,waybar,hud}.toml and
+# applies through the rice engine (Try / Apply / Reset).
+set -euo pipefail
+
+self="$(realpath "${BASH_SOURCE[0]}")"
+repo="$(cd "$(dirname "$self")/.." && pwd)"
+
+export RICE_LIB="${RICE_LIB:-$repo/lib}"
+export PYTHONPATH="$repo/lib:$repo/apps/rice-config${PYTHONPATH:+:$PYTHONPATH}"
+
+exec python3 -m rice_config "$@"
